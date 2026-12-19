@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A garden for Arielle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#fffef8; --rule:#f3e3a0; --ink:#2f3b2a; --sun:#f7c923;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px); height:100%}
+body{
+  margin:0; height:100%; overflow:hidden;
+  background:linear-gradient(180deg,#6bbcff,#eaf8ff);
+  font-family:'Caveat','Segoe Print','Bradley Hand',cursive; color:var(--ink);
+}
+#garden{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.sway{transform-box:fill-box; transform-origin:50% 100%; animation:sway 6s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.cloud{animation:cloud 50s ease-in-out infinite alternate}
+@keyframes cloud{to{transform:translateX(50px)}}
+
+.stage{position:fixed; inset:0; z-index:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding:0 8px 28px}
+.hint{position:absolute; top:12%; left:0; right:0; margin:0; text-align:center; color:#15405a; font-size:2.1rem; font-weight:600; text-shadow:0 2px 8px rgba(255,255,255,.75); padding:0 16px}
+#plant{width:min(460px,98vw); height:auto; overflow:visible; display:block}
+.hint.pop{animation:msgpop .6s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes msgpop{from{opacity:0; transform:translateY(24px) scale(.7)}to{opacity:1; transform:none}}
+#can{cursor:pointer; transform-origin:70px 140px; transition:transform .45s ease}
+#can.pour{transform:rotate(28deg)}
+#can:focus-visible{outline:3px solid #fff; outline-offset:6px}
+#can.nudge{animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#stemLine{transform-origin:215px 245px; transition:transform 1s ease}
+.leaf{transform:scale(0); transition:transform .8s cubic-bezier(.2,1.3,.4,1)}
+.leaf.on{transform:scale(1)}
+#head{transition:transform 1s ease}
+#bud{transition:transform .9s ease, opacity .5s}
+#bloom{transform:scale(0) rotate(-70deg); transition:transform 1.4s cubic-bezier(.2,1.35,.4,1)}
+#bloom.open{transform:scale(2.5) rotate(0)}
+.drop{fill:#cfeeff; animation:fall .8s ease-in forwards}
+@keyframes fall{0%{transform:translate(0,0);opacity:1}50%{transform:translate(calc(var(--dx)*.62),calc(var(--dy)*.2));opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+
+.rain{position:fixed; inset:0; z-index:2; pointer-events:none; overflow:hidden}
+.rain i{position:absolute; top:-30px; width:12px; height:20px; border-radius:50%; animation:drift linear forwards}
+@keyframes drift{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(28px,55vh) rotate(160deg)}100%{transform:translate(-18px,112vh) rotate(330deg)}}
+
+.overlay{position:fixed; inset:0; z-index:5; display:flex; align-items:center; justify-content:center; background:rgba(15,35,22,.55); overflow:auto; padding:24px 16px}
+.overlay[hidden]{display:none}
+.letter{position:relative; width:min(560px,100%); margin:auto; background:var(--paper); border-radius:6px; padding:30px 26px 22px; box-shadow:0 18px 40px rgba(10,30,18,.5); animation:pop .8s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes pop{from{opacity:0; transform:translateY(80px) scale(.5)}to{opacity:1; transform:none}}
+.letter::before{content:""; position:absolute; top:-12px; left:50%; width:96px; height:24px; margin-left:-48px; background:rgba(247,201,35,.55); transform:rotate(-2deg)}
+.dear{font-size:2.2rem; font-weight:600; margin:4px 0 6px; line-height:1.2}
+.body{font-size:1.65rem; line-height:34px; white-space:pre-wrap; min-height:170px; background:repeating-linear-gradient(to bottom,transparent 0,transparent 33px,var(--rule) 33px,var(--rule) 34px)}
+.sign{font-size:1.7rem; text-align:right; margin:14px 0 0}
+.row{display:flex; gap:10px; margin-top:20px; flex-wrap:wrap}
+button{font-family:system-ui,-apple-system,'Segoe UI',sans-serif; font-size:.95rem; font-weight:600; border:0; border-radius:999px; padding:10px 18px; cursor:pointer; background:var(--sun); color:#3a3000}
+button.quiet{background:#f4f0da; color:#4a4630}
+button:focus-visible{outline:3px solid #1f4030; outline-offset:2px}
+.corner{position:fixed; top:calc(14px + env(safe-area-inset-top,0px)); right:14px; z-index:3; display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+.corner[hidden]{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .sway,.cloud,#can.nudge,.letter,.hint.pop{animation:none}
+  #stemLine,.leaf,#head,#bud,#bloom,#can{transition:none}
+}
+</style>
+</head>
+<body>
+
+<svg id="garden" aria-hidden="true" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6bbcff"/><stop offset=".6" stop-color="#bfe6ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient>
+    <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9bdc7d"/><stop offset="1" stop-color="#4fa549"/></linearGradient>
+    <g id="petalsW">
+      <g fill="#ffffff" stroke="#efe9c8" stroke-width=".5">
+        <ellipse cx="0" cy="-10" rx="3.6" ry="9"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(30)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(60)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(90)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(120)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(150)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(180)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(210)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(240)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(270)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(300)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(330)"/>
+      </g>
+      <circle r="5" fill="#f7c923"/><circle r="5" fill="none" stroke="#d9a400" stroke-width=".8"/><circle cx="-1.4" cy="-1.4" r="1.2" fill="#ffe27a"/>
+    </g>
+    <g id="petalsY">
+      <g fill="#ffd83a" stroke="#e9b800" stroke-width=".5">
+        <ellipse cx="0" cy="-10" rx="3.6" ry="9"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(30)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(60)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(90)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(120)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(150)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(180)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(210)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(240)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(270)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(300)"/><ellipse cx="0" cy="-10" rx="3.6" ry="9" transform="rotate(330)"/>
+      </g>
+      <circle r="5" fill="#fffef5"/><circle r="5" fill="none" stroke="#ffe27a" stroke-width=".8"/>
+    </g>
+  </defs>
+  <g id="field"></g>
+</svg>
+
+<main class="stage">
+  <p class="hint" id="hint" role="status" aria-live="polite">Tap the watering can to water the sprout</p>
+  <svg id="plant" viewBox="0 0 320 270" aria-label="A small sprout in the soil and a watering can">
+    <ellipse cx="215" cy="248" rx="62" ry="14" fill="#6b5a3a"/>
+    <ellipse cx="215" cy="245" rx="50" ry="9" fill="#7d6a45"/>
+    <line id="stemLine" x1="215" y1="245" x2="215" y2="91" stroke="#2d7a3f" stroke-width="5" stroke-linecap="round"/>
+    <g id="leaves"></g>
+    <g id="head">
+      <g id="bud">
+        <ellipse rx="6" ry="9" fill="#3d9b52"/>
+        <ellipse cy="-5" rx="3.4" ry="4.6" fill="#ffffff"/>
+      </g>
+      <g id="bloom"><use href="#petalsW"/></g>
+    </g>
+    <g id="drops"></g>
+    <g id="can" role="button" tabindex="0" aria-label="Watering can: tap to water the sprout" class="nudge">
+      <rect x="20" y="90" width="120" height="100" fill="transparent"/>
+      <path d="M48 122 h44 l-4 34 h-36z" fill="#ffe27a" stroke="#d9a400" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="70" cy="122" rx="22" ry="4.5" fill="#ffffff" stroke="#d9a400" stroke-width="2"/>
+      <path d="M48 130 q-24 4 -15 24 q4 8 13 4" fill="none" stroke="#d9a400" stroke-width="4" stroke-linecap="round"/>
+      <path d="M90 132 L122 113" stroke="#d9a400" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="124" cy="112" rx="4" ry="6.5" transform="rotate(60 124 112)" fill="#ffffff" stroke="#d9a400" stroke-width="2"/>
+    </g>
+  </svg>
+</main>
+
+<div class="rain" id="rain" aria-hidden="true"></div>
+
+<div class="overlay" id="letterWrap" hidden>
+  <article class="letter" role="dialog" aria-modal="true" aria-labelledby="dear">
+    <p class="dear" id="dear">Dear Arielle,</p>
+    <div class="body" id="body"></div>
+    <p class="sign" id="sign"></p>
+    <div class="row"><button id="back" type="button">Back to the garden</button><button id="again" type="button" class="quiet">Plant again 🌱</button></div>
+  </article>
+</div>
+
+<div class="corner" id="corner" hidden>
+  <button id="reread" type="button">Read the letter</button>
+  <button id="replant" type="button" class="quiet">Plant again 🌱</button>
+</div>
+
+<script>
+(function(){
+
+  var LETTER = {
+    body: 'I don’t know exactly what today looks like for you, but I wanted to send you something small and soft, something that might make you smile, even a little.\n\nI\'ve told you this so many times that I\'ve lost count, but I\'m saying it again, I\'m here for you, always. Not just on the good, easy days, but most especially on the bad, hard ones.\n\nI know things feel like a lot right now. And I don\'t want to be another reason you feel that you have to pretend you\'re okay. You can cry. You can take your time. You can ask for space. Just please don\'t hide yourself from me, Arielle. You don\'t have to figure it out alone. If you can\'t be strong right now, then I\'ll be strong for the both of us.\n\nBe gentle with yourself, hmm?\n\nLike we always say, we\'re on this together.\n\n I hope you know that I\'d grow you a garden, and if I couldn\'t, I\'d just code one for you instead.\n\nThis garden is yours whenever you need it.',
+    from: 'Lou'
+  };
+
+
+  var NS='http://www.w3.org/2000/svg';
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+  function el(n,a){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);return e}
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var svg=document.getElementById('garden'), field=document.getElementById('field');
+  function build(){
+    var W=innerWidth,H=innerHeight,r=rng(11),hz=Math.round(H*.5),j,k;
+    svg.setAttribute('viewBox','0 0 '+W+' '+H); field.textContent='';
+    field.appendChild(el('rect',{x:0,y:0,width:W,height:hz+2,fill:'url(#sky)'}));
+    field.appendChild(el('circle',{cx:W*.16,cy:H*.13,r:46,fill:'#fff3a0',opacity:.55}));
+    field.appendChild(el('circle',{cx:W*.16,cy:H*.13,r:30,fill:'#ffe45c'}));
+    [[.38,.1,1],[.7,.2,1.2],[.9,.07,.7],[.25,.3,.7],[.55,.33,.6]].forEach(function(c){
+      var sz=c[2],o=el('g',{transform:'translate('+(W*c[0])+' '+(H*c[1])+')'}),g=el('g',{'class':'cloud'});
+      [[0,0,50,16],[-20,-10,26,16],[14,-14,30,20],[34,-4,22,12]].forEach(function(e){
+        g.appendChild(el('ellipse',{cx:e[0]*sz,cy:e[1]*sz,rx:e[2]*sz,ry:e[3]*sz,fill:'#ffffff',opacity:.93}));
+      });
+      o.appendChild(g); field.appendChild(o);
+    });
+    function hill(base,amp,col,seed){
+      var rr=rng(seed),n=7,st=W/(n-1),p=[],i;
+      for(i=0;i<n;i++) p.push([i*st,base-rr()*amp]);
+      var d='M0 '+(hz+2)+' L'+p[0][0]+' '+p[0][1];
+      for(i=1;i<n;i++){ d+=' Q'+p[i-1][0]+' '+p[i-1][1]+' '+((p[i-1][0]+p[i][0])/2)+' '+((p[i-1][1]+p[i][1])/2); }
+      d+=' L'+W+' '+p[n-1][1]+' L'+W+' '+(hz+2)+'Z';
+      field.appendChild(el('path',{d:d,fill:col}));
+    }
+    hill(hz-8,46,'#a9dca5',3); hill(hz-2,28,'#8fd08c',5);
+    field.appendChild(el('rect',{x:0,y:hz,width:W,height:H-hz+2,fill:'url(#grass)'}));
+    var N=12;
+    for(k=0;k<N;k++){
+      var t=k/(N-1),q=Math.pow(t,1.8),y=hz+8+(H-hz)*q,s=.13+1.05*q,gap=44*s+3,n=Math.ceil(W/gap)+1;
+      for(j=0;j<n;j++){
+        var x=(j+r()*.9)*gap-gap*.3,fy=y+(r()-.5)*gap*.5,len=(8+46*s)*(.7+r()*.6),bend=(r()-.5)*14*s;
+        var hy=s<.4?fy-len*.35:fy-len;
+        var head=el('use',{href:(r()<.7?'#petalsW':'#petalsY'),transform:'translate('+(x+bend)+' '+hy+') rotate('+Math.round(r()*30)+') scale('+(s*(.8+r()*.45))+')'});
+        if(s<.4){ field.appendChild(head); continue; }
+        var g=el('g',s>.55?{'class':'sway'}:{});
+        if(s>.55){ g.style.animationDuration=(5+r()*4)+'s'; g.style.animationDelay=(-r()*8)+'s'; }
+        g.appendChild(el('path',{d:'M'+x+' '+(fy+4)+' Q'+x+' '+(fy-len/2)+' '+(x+bend)+' '+(fy-len),fill:'none',stroke:'#2f8a45','stroke-width':Math.max(1,2*s),'stroke-linecap':'round'}));
+        g.appendChild(head); field.appendChild(g);
+      }
+    }
+  }
+  build(); var rt; addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(build,150)});
+
+  var BASE=245, LEN=[16,42,72,102,128,154], BUD=[.6,.8,1,1.25,1.5];
+  var stage=0, busy=false;
+  var stem=document.getElementById('stemLine'), head=document.getElementById('head'),
+      bud=document.getElementById('bud'), bloom=document.getElementById('bloom'),
+      leaves=document.getElementById('leaves'), drops=document.getElementById('drops'),
+      can=document.getElementById('can'), plant=document.getElementById('plant'),
+      hint=document.getElementById('hint');
+  var LEAFSET=[{y:215,at:1},{y:180,at:3},{y:150,at:4}], leafEls=[];
+  LEAFSET.forEach(function(L){
+    [-1,1].forEach(function(d){
+      var p=el('path',{d:'M215 '+L.y+' q'+(26*d)+' -18 '+(40*d)+' -4 q'+(-14*d)+' 14 '+(-40*d)+' 4z',fill:'#3d9b52','class':'leaf'});
+      p.style.transformOrigin='215px '+L.y+'px'; leaves.appendChild(p); leafEls.push({el:p,at:L.at});
+    });
+  });
+
+  var MSG=['Arielle, would you help this little flower bloom? Tap the watering can to water the sprout','You’re doing better than you think, Arielle 🌼','It\'s okay to grow at your own pace, Arielle.','Look how far you\'ve come, Arielle.','One more tap, Arielle. Don\'t forget how special you are.',''];
+
+
+  function render(){
+    var len=LEN[stage];
+    stem.style.transform='scaleY('+(len/154)+')';
+    head.style.transform='translate(215px,'+(BASE-len)+'px)';
+    leafEls.forEach(function(l){l.el.classList.toggle('on',stage>=l.at)});
+    if(stage<5){
+      bud.style.opacity=1; bud.style.transform='scale('+BUD[stage]+')';
+      bloom.classList.remove('open');
+    }else{
+      bud.style.opacity=0; bud.style.transform='scale(0)';
+      bloom.classList.add('open');
+    }
+    hint.textContent=MSG[stage]; hint.classList.remove('pop'); void hint.offsetWidth; hint.classList.add('pop');
+    can.classList.toggle('nudge',stage===0);
+  }
+
+  function water(){
+    if(busy||stage>=5) return;
+    busy=true; can.classList.remove('nudge'); can.classList.add('pour');
+    var iv=setInterval(function(){
+      var c=el('circle',{cx:131,cy:140,r:2.6,'class':'drop'});
+      c.style.setProperty('--dx',(72+Math.random()*22)+'px'); c.style.setProperty('--dy',(92+Math.random()*10)+'px');
+      c.addEventListener('animationend',function(){c.remove()}); drops.appendChild(c);
+    },70);
+    setTimeout(function(){
+      clearInterval(iv); can.classList.remove('pour');
+      stage++; render();
+      setTimeout(function(){busy=false},500);
+      if(stage===5){ petalRain(); setTimeout(showLetter,2200); }
+    },1000);
+  }
+  can.addEventListener('click',water);
+  plant.addEventListener('click',function(e){ if(!can.contains(e.target)) water(); });
+  can.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();water()} });
+
+  function petalRain(){
+    if(reduce) return;
+    var box=document.getElementById('rain');
+    for(var i=0;i<20;i++){
+      var p=document.createElement('i'), y=Math.random()<.5;
+      p.style.left=(Math.random()*100)+'%';
+      p.style.background=y?'#ffd83a':'#ffffff';
+      var sc=.6+Math.random()*.8; p.style.width=(12*sc)+'px'; p.style.height=(20*sc)+'px';
+      p.style.animationDuration=(5+Math.random()*4)+'s'; p.style.animationDelay=(Math.random()*2)+'s';
+      box.appendChild(p);
+    }
+    setTimeout(function(){box.textContent=''},11000);
+  }
+
+  var wrap=document.getElementById('letterWrap'), bodyEl=document.getElementById('body'), signEl=document.getElementById('sign');
+  var corner=document.getElementById('corner');
+  function showLetter(){
+    bodyEl.textContent=LETTER.body; signEl.textContent=LETTER.from;
+    corner.hidden=true; wrap.hidden=false; document.getElementById('back').focus();
+  }
+  function closeLetter(){ wrap.hidden=true; corner.hidden=false; hint.textContent='Happy gardening'; }
+  function replant(){
+    wrap.hidden=true; corner.hidden=true; document.getElementById('rain').textContent='';
+    stage=0; busy=false; render();
+  }
+  document.getElementById('back').addEventListener('click',closeLetter);
+  document.getElementById('again').addEventListener('click',replant);
+  document.getElementById('reread').addEventListener('click',showLetter);
+  document.getElementById('replant').addEventListener('click',replant);
+  addEventListener('keydown',function(e){ if(e.key==='Escape'&&!wrap.hidden){closeLetter()} });
+
+  render();
+})();
+</script>
+</body>
+</html>
